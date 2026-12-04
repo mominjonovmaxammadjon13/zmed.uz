@@ -30,6 +30,17 @@
     W.setTimeout(closeSidebar, 60);
   }, false);
 
+  /* 3) Protokollar bo'limidagi "Derma atlasi" tugmasi oddiy Chat'ni ochardi —
+        endi Dermatologiya bo'limini ochadi (yon menyudagi bilan bir xil). */
+  W.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#umHome button') : null;
+    if (!b || !/^\s*Derma atlasi/.test(b.textContent || '')) return;
+    var nav = W.UZMEDNavigation;
+    if (!nav || typeof nav.activate !== 'function') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { nav.activate('derma'); } catch (err) {}
+  }, true);
+
   /* 2) Qabul ekranlarida to'g'ri sarlavha */
   var TITLES = [['uzQabulRegistry', 'Bemorlarim'], ['uzQabulEntry', 'Shifokor qabuli']];
   function heading() {
