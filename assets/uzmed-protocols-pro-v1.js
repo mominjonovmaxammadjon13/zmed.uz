@@ -11,7 +11,8 @@
 
    KIMGA OCHIQ:
      Faqat UZMED PRO va Admin akkauntlari (server tekshiruvi:
-     UZMEDAIBackendV5.pro.is_pro / .admin yoki UZMEDPremiumFlash.allowed).
+     /api/billing/me active, UZMEDAIBackendV5.pro.is_pro / .admin yoki
+     UZMEDPremiumFlash.allowed).
      Boshqalarga qulf kartasi ko'rsatiladi, yangi yozuvlar bazaga QO'SHILMAYDI.
 
    XAVFSIZLIK:
@@ -23,7 +24,7 @@
   if (W.__UZMED_PROTOCOLS_PRO_V1__) return;
   W.__UZMED_PROTOCOLS_PRO_V1__ = true;
 
-  var NS = W.UZMEDProtocolsPro = { version: '1.0', ready: false, allowed: false, count: 0, specialties: 0 };
+  var NS = W.UZMEDProtocolsPro = { version: '1.1', ready: false, allowed: false, count: 0, specialties: 0 };
   var PREFIX = 'pro__';
 
   /* ── Mutaxassislik ro'yxati (tartib = ko'rsatish tartibi) ── */
@@ -267,8 +268,41 @@
   NS.build = build;
 
   /* ── Kirish huquqi (server tekshiruvi natijasi) ── */
+  /* Yangi billing (Checkout.uz) obunasi: /api/billing/me → { active } */
+  var billing = { active: false, owner: '', at: 0, busy: false };
+  function authOwner() {
+    try { var st = W.UZMEDAuth && W.UZMEDAuth.getState && W.UZMEDAuth.getState();
+      return st && st.loggedIn && st.user ? String(st.user.id || '') : ''; } catch (e) { return ''; }
+  }
+  function checkBilling(force) {
+    var owner = authOwner();
+    if (owner !== billing.owner) { billing.owner = owner; billing.active = false; billing.at = 0; }
+    if (!owner || billing.busy || (!force && Date.now() - billing.at < 60000)) return;
+    if (!W.UZMEDAuth || typeof W.UZMEDAuth.getAccessToken !== 'function') return;
+    billing.busy = true; billing.at = Date.now();
+    Promise.resolve(W.UZMEDAuth.getAccessToken()).then(function (t) {
+      if (!t) return null;
+      /* Eski qatlamlar window.fetch ni o'ragan — same-origin uchun XHR ishlatamiz */
+      return new Promise(function (resolve) {
+        var x = new XMLHttpRequest();
+        x.open('GET', '/api/billing/me', true);
+        x.timeout = 12000; x.responseType = 'json';
+        x.setRequestHeader('Authorization', 'Bearer ' + t);
+        x.setRequestHeader('Cache-Control', 'no-store');
+        x.onload = function () { resolve(x.status === 200 ? x.response : null); };
+        x.onerror = x.ontimeout = function () { resolve(null); };
+        try { x.send(); } catch (e) { resolve(null); }
+      });
+    }).then(function (j) {
+      if (owner !== authOwner()) return;
+      billing.active = !!(j && j.active === true);
+    }).catch(function () {}).then(function () { billing.busy = false; });
+  }
+  NS.checkBilling = checkBilling;
+
   function hasAccess() {
     try {
+      if (billing.active && billing.owner && billing.owner === authOwner()) return true;
       var p = W.UZMEDAIBackendV5 && W.UZMEDAIBackendV5.pro;
       if (p && p.loaded && (p.is_pro === true || p.admin === true)) return true;
       if (W.UZMEDPremiumFlash && W.UZMEDPremiumFlash.allowed === true) return true;
@@ -330,9 +364,17 @@
     var n = NS.count || 0;
     t.appendChild(node('span', '', (NS.specialties || 18) + ' yo‘nalish, ' + n + ' ta qo‘shimcha protokol: kardiologiya, nevrologiya, pulmonologiya, gastroenterologiya, endokrinologiya, pediatriya va boshqalar. PRO yoki Admin akkaunt bilan ochiladi.'));
     box.appendChild(t);
-    var a = node('a', 'uzpp-lock-btn', 'PRO haqida');
-    a.href = '/assets/uzmed-pro-billing/';
-    box.appendChild(a);
+    /* Telegram Mini App ichida sotib olish tugmasi ko'rsatilmaydi (UZMED PRO entry qoidasi) */
+    var inTg = !!(W.Telegram && W.Telegram.WebApp && W.Telegram.WebApp.initData) || /Telegram/i.test(navigator.userAgent || '');
+    if (!inTg) {
+      var a = node('a', 'uzpp-lock-btn', 'PRO olish');
+      a.href = '/assets/uzmed-pro-billing/index.html';
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        if (W.UZMEDProEntry && typeof W.UZMEDProEntry.open === 'function') { e.preventDefault(); W.UZMEDProEntry.open(); }
+      });
+      box.appendChild(a);
+    }
     return box;
   }
 
@@ -608,6 +650,7 @@
     function check() {
       try {
         if (!D.hidden) {
+          checkBilling(false);
           var a = hasAccess();
           if (a !== lastAccess) { lastAccess = a; applyAccess(true); }
           /* Boshqa qatlamlar katalog yoki modalni qayta o'rnatgan bo'lsa — tiklash */
@@ -617,6 +660,9 @@
       W.setTimeout(check, ++settle < 60 ? 1000 : 3000);
     }
     lastAccess = hasAccess();
+    W.addEventListener('uzmed:auth-change', function () { checkBilling(true); });
+    W.addEventListener('focus', function () { checkBilling(false); });
+    checkBilling(true);
     check();
   }
 })(window, document);
