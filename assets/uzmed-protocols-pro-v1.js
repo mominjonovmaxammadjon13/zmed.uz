@@ -1072,7 +1072,7 @@
           var a = hasAccess();
           if (a !== lastAccess) { lastAccess = a; applyAccess(true); }
           /* Boshqa qatlamlar katalog yoki modalni qayta o'rnatgan bo'lsa — tiklash */
-          installCatalog(); wrapModal(); wrapTab(); tools();
+          installCatalog(); guards(); wrapModal(); wrapTab(); tools();
         }
       } catch (e) {}
       W.setTimeout(check, ++settle < 60 ? 1000 : 3000);
