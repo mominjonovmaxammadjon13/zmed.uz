@@ -43,8 +43,11 @@ const css=`
 @media (min-width:1024px){.uzpro-card{padding:20px 26px;gap:20px}.uzpro-title{font-size:20px}.uzpro-sub{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.uzpro-card:active{transform:none}}
 `;
-function token(){try{const raw=JSON.parse(localStorage.getItem('sb-objvfxcuxtzirnsynxgs-auth-token')||'null');return raw?.access_token||raw?.currentSession?.access_token||'';}catch{return ''}}
-async function get(url){const t=token();const r=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:t?{Authorization:'Bearer '+t}:{}});if(!r.ok)throw Error(String(r.status));return r.json();}
+/* Sessiya: avval asosiy UZMEDAuth (yangilanadigan token), keyin saqlangan sessiya, eski kalit — zaxira */
+function storedToken(){try{for(const st of [localStorage,sessionStorage]){const v=JSON.parse(st.getItem('uzmed_supabase_session_v2')||'null');if(v?.access_token)return v.access_token;}const raw=JSON.parse(localStorage.getItem('sb-objvfxcuxtzirnsynxgs-auth-token')||'null');return raw?.access_token||raw?.currentSession?.access_token||'';}catch{return ''}}
+function token(){try{const st=W.UZMEDAuth&&W.UZMEDAuth.getState&&W.UZMEDAuth.getState();if(st&&st.loggedIn===false)return '';}catch{}return storedToken();}
+async function freshToken(){try{if(W.UZMEDAuth&&typeof W.UZMEDAuth.getAccessToken==='function'){const t=await W.UZMEDAuth.getAccessToken();if(t)return t;}}catch{}return token();}
+async function get(url){const t=await freshToken();const r=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:t?{Authorization:'Bearer '+t}:{}});if(!r.ok)throw Error(String(r.status));return r.json();}
 const fmt=n=>Number(n).toLocaleString('uz-UZ').replace(/,/g,' ');
 const day=s=>{const d=new Date(s);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();};
 let state={price:null,enabled:false,active:false,until:null},last=0;
