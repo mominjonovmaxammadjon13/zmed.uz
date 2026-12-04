@@ -274,6 +274,12 @@
         out[p.id] = p; if (icd) byIcd[icdKey(icd)] = p.id;
       });
     });
+    /* 3) Qo'shimcha protokollar (uzmed-protocols-extra-v1, rasmiy manbalar asosida) */
+    arr(W.UZMED_PROTO_EXTRA).forEach(function (p) {
+      if (!p || !p.id || !p.name || out[p.id]) return;
+      if (dupOfOld(p.icd, p.name)) return;
+      out[p.id] = p;
+    });
     built = out;
     NS.count = Object.keys(out).length;
     NS.specialties = specCount;
