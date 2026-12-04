@@ -12,7 +12,7 @@ form.addEventListener('submit',async e=>{
  if(!init||button.disabled)return;
  const value=key.value.trim();
  if(!/^[A-Za-z0-9._-]{16,256}$/.test(value)){say('Kalit formati mos kelmayapti. Qayta nusxalang.');return}
- button.disabled=true;say('Profil kaliti va UZMED kassa #395 tekshirilmoqda…');
+ button.disabled=true;say('Profil kaliti va UZMED kassa #83 tekshirilmoqda…');
  try{
   const response=await fetch('/api/admin-voice/checkout-profile-key-install',{
    method:'POST',cache:'no-store',credentials:'same-origin',
@@ -25,7 +25,7 @@ form.addEventListener('submit',async e=>{
   }else{
    const errors={
     invalid_key_format:'Kalit formati xato.',
-    uzmed_shop_395_not_found:'Ushbu profil kalitiga UZMED #395 kassasi biriktirilmagan.',
+    uzmed_shop_83_not_found:'Ushbu profil kalitiga UZMED #83 kassasi biriktirilmagan.',
     checkout_profile_key_validation_failed:'Checkout.uz API kalitni tasdiqlamadi yoki hozir ishlamayapti.',
     telegram_auth_required:'Telegram sessiyasi eskirgan. Botdan qayta oching.',
     too_many_attempts:'Ko‘p urinish. 15 daqiqadan keyin qayta urinib ko‘ring.',

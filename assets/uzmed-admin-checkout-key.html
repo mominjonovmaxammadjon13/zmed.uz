@@ -4,36 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
 <title>UZMED ADMIN · Checkout.uz ulash</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#f4faff;background:#06121c}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,#0f4f5666,transparent 55%),linear-gradient(155deg,#07121a,#102132);padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 30px)}
 main{max-width:520px;margin:0 auto}.overline{font-size:12px;font-weight:700;letter-spacing:.16em;color:#65cfca}
-h1{font-size:27px;line-height:1.25;margin:12px 0}p,li{font-size:15px;line-height:1.6;color:#bbd0d7}
+h1{font-size:27px;line-height:1.25;margin:12px 0;display:flex;align-items:center;gap:12px}h2{font-size:19px;margin:14px 0 6px}
+p,li{font-size:15px;line-height:1.6;color:#bbd0d7}
+.badge{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#123a44;border:1px solid #2f6d74;color:#7fe3dc}
+.badge svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge.sm{width:28px;height:28px}.badge.sm svg{width:15px;height:15px}
 .panel{border:1px solid #39737b88;background:#102431ed;padding:21px;border-radius:22px;margin-top:23px}
-.tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid #338c85;border-radius:22px;padding:7px 11px;color:#94dedb}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;border:1px solid #338c85;border-radius:22px;padding:4px 11px 4px 4px;color:#94dedb}
+.tag.pay{border-color:#4c8f5f;color:#a6e6b6}.tag.pay .badge{background:#163a24;border-color:#3d7a4f;color:#a6e6b6}
 a{color:#85e5ec}ol{padding-left:23px}
 label{font-weight:700;font-size:14px;display:block;margin:21px 0 9px}
 input{border-radius:13px;background:#06151e;color:#fff;border:1px solid #497b85;padding:15px;width:100%;font-size:16px}
-button{display:block;background:#67d8d1;color:#052127;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:750;width:100%;margin-top:16px;cursor:pointer}
+button{display:block;background:#67d8d1;color:#052127;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:750;width:100%;margin-top:16px;cursor:pointer;min-height:52px}
 button:disabled{opacity:.5;cursor:default}.note{font-size:13px;color:#b4cdd1;margin-top:18px;line-height:1.5}
-#status{min-height:40px;margin-top:17px;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.status{min-height:40px;margin-top:17px;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.state{font-size:13px;padding:12px 14px;border-radius:12px;background:#0b1d27;border:1px solid #24464f;margin-top:14px;line-height:1.5}
 </style>
 </head><body><main>
 <div class="overline">UZMED · MAXFIY ADMIN INTEGRATSIYA</div>
-<h1>💳 Checkout.uz kassangizni ulash</h1>
-<p>Profil API kaliti faqat <strong>kassa holati, balans va statistikani o‘qish</strong> uchun ulanadi. To‘lov yaratish, pul o‘tkazish yoki PRO obunani ochish ruxsati berilmaydi.</p>
+<h1><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span>Checkout.uz kassangizni ulash</h1>
+
+<section class="panel" aria-labelledby="kassaTitle">
+<span class="tag pay"><span class="badge sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3.3-4.5 3.3-4.5-1.4-4.5-3.2"/></svg></span>To‘lov qabul qilish · PRO obuna</span>
+<h2 id="kassaTitle">Kassa API kaliti va narx</h2>
+<ol><li>Checkout.uz → kassa #83 sozlamalariga kiring.</li><li>Kassa <strong>API kalitini</strong> nusxalang (Profil kaliti emas).</li><li>Kalit va PRO narxini shu yerga kiriting. Chatga yubormang.</li></ol>
+<div id="kassaState" class="state">Holat tekshirilmoqda…</div>
+<form id="kassaform">
+<label for="kassakey">Kassa API kaliti</label>
+<input id="kassakey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="256" placeholder="Kassa API kalitini kiriting">
+<label for="kassaprice">PRO · 30 kun narxi (so‘m)</label>
+<input id="kassaprice" type="number" inputmode="numeric" min="1000" max="10000000" step="1" placeholder="Masalan: 36000" required>
+<button id="kassasave" type="submit" disabled>Kalitni tekshirish va to‘lovni yoqish</button>
+</form>
+<div id="kassastatus" class="status" role="status" aria-live="polite"></div>
+<p class="note">Kalit faqat <strong>get_balance</strong> so‘rovi bilan tekshiriladi, pul harakati bo‘lmaydi. Kalit UZMED serverida 0600 ruxsat bilan saqlanadi. Narxni o‘zgartirish uchun kalit maydonini bo‘sh qoldirib, faqat narxni yozing. PRO faqat Checkout.uz’dan to‘lov tasdig‘i olingandan keyin ochiladi.</p>
+</section>
+
 <section class="panel">
-<span class="tag">🔒 Faqat admin · o‘qish rejimi</span>
-<ol><li>Checkout.uz’dagi Profil sahifasiga kiring.</li><li>“Profil API kaliti” yonidagi nusxalash tugmasini bosing.</li><li>Kalitni faqat shu himoyalangan oynaga qo‘ying. Telegram chatiga yubormang.</li></ol>
+<span class="tag"><span class="badge sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></span>Faqat admin · o‘qish rejimi</span>
+<h2>Profil API kaliti (statistika)</h2>
+<p>Profil API kaliti faqat <strong>kassa holati, balans va statistikani o‘qish</strong> uchun. To‘lov yaratish ruxsati berilmaydi.</p>
+<ol><li>Checkout.uz’dagi Profil sahifasiga kiring.</li><li>“Profil API kaliti” yonidagi nusxalash tugmasini bosing.</li><li>Kalitni faqat shu himoyalangan oynaga qo‘ying.</li></ol>
 <form id="keyform">
 <label for="profilekey">Checkout.uz Profil API kaliti</label>
 <input id="profilekey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="256" placeholder="Profil API kalitini kiriting" required>
-<button id="save" type="submit" disabled>🔐 Kalitni tekshirish va ulash</button>
+<button id="save" type="submit" disabled>Kalitni tekshirish va ulash</button>
 </form>
-<div id="status" role="status" aria-live="polite">Telegram orqali administrator tekshirilmoqda…</div>
-<p class="note">Kalit Checkout.uz API’da tekshiriladi va #395 UZMED kassasiga tegishliligi tasdiqlanadi. Kalit UZMED serverida 0600 ruxsat bilan saqlanadi.</p>
+<div id="status" class="status" role="status" aria-live="polite">Telegram orqali administrator tekshirilmoqda…</div>
+<p class="note">Kalit Checkout.uz API’da tekshiriladi va #83 UZMED kassasiga tegishliligi tasdiqlanadi.</p>
 </section>
-</main><script src="/assets/uzmed-admin-checkout-key.js?v=20261027-v1"></script><script src="/assets/uzmed-voice-guide-v1.js?v=20261102-sardor-0bc44b57b02f" defer></script>
+</main><script src="/assets/uzmed-admin-checkout-key.js?v=20261027-v1"></script><script src="/assets/uzmed-admin-checkout-kassa.js?v=20261204-v1"></script><script src="/assets/uzmed-voice-guide-v1.js?v=20261102-sardor-0bc44b57b02f" defer></script>
 </body></html>
