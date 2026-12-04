@@ -1,4 +1,8 @@
-/* UZMED splash v2 — silliq foiz.
+/* UZMED splash v3 — silliq foiz + INTERAKTIV TAYYORLIK DARVOZASI.
+   v3: done() chaqirilganda ekran darrov yopilmaydi. Avval asosiy oqim (main thread) haqiqatan bo‘shashini
+   kutadi: QUIET_MS davomida 50 ms+ qotish bo‘lmasligi kerak (longtask + taymer siljishi bilan o‘lchanadi).
+   Shunda ekran yopilgach tugmalar darrov bosiladi, "yana yuklanyapti" qotishi bo‘lmaydi. Zaxira: MAX_WAIT.
+   UZMED splash v2 — silliq foiz.
    Haqiqiy bosqichlar (mark) maqsadni belgilaydi; ko‘rsatkich unga 60 fps da silliq yetib boradi va
    bosqichlar orasida ham sekin-asta oldinga siljiydi (hech qachon qotib qolmaydi, lekin 97% dan
    oshmaydi). 100% faqat done() — ilova haqiqatan tayyor bo‘lganda. API o‘zgarmagan: mark, done, fail, status. */
@@ -13,7 +17,8 @@
   var status=D.getElementById('__bundler_loading');
   if(!splash||!counter||!bar)return;
   var reduce=!!(W.matchMedia&&W.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var target=0,shown=0,painted=-1,failed=false,ended=false,finishing=false,raf=0,last=0;
+  var target=0,shown=0,painted=-1,failed=false,ended=false,finishing=false,gating=false,raf=0,last=0;
+  var QUIET_MS=1000,MAX_WAIT=20000,BUSY_MS=70; // bo‘sh turish vaqti, eng uzun kutish, qotish chegarasi
   // Chiziq: kenglik o‘rniga transform (silliq, qayta joylashtirishsiz)
   try{
     bar.style.setProperty('width','100%','important');
@@ -43,7 +48,7 @@
       shown=Math.min(target,shown+Math.max(0.3*k,(target-shown)*0.07*k));
     }else if(!finishing){
       // bosqichlar orasida: keyingi bosqich tomon sekin, sekinlashib boruvchi siljish
-      var cap=Math.min(target+10,97);
+      var cap=gating?99:Math.min(target+10,97);
       if(shown<cap)shown+=Math.max(0.01*k,(cap-shown)*0.006*k);
     }
     draw();
@@ -87,7 +92,38 @@
     if(title)title.textContent='Qayta urinish kerak';
     if(retry)retry.hidden=false;
   }
-  var api={mark:mark,done:finish,fail:fail,status:function(){return {percent:Math.floor(shown),target:target,ended:ended,failed:failed};}};
+  // Interaktiv darvoza: asosiy oqim QUIET_MS bo‘sh bo‘lgandagina finish() ga o‘tadi.
+  function gate(){
+    if(ended||failed||finishing||gating)return;
+    gating=true;
+    W.clearTimeout(longWait); // endi muddatni MAX_WAIT boshqaradi
+    if(status)status.textContent='Interfeys sozlanmoqda…';
+    var t0=W.performance.now(),lastBusy=t0,lastTick=t0,po=null,tm=0,go=false;
+    function busy(at){if(at>lastBusy)lastBusy=at;}
+    try{ // 1) longtask (Chrome/WebView)
+      po=new W.PerformanceObserver(function(l){
+        l.getEntries().forEach(function(e){if(e.duration>=50)busy(e.startTime+e.duration);});
+      });
+      po.observe({type:'longtask'});
+    }catch(_){po=null;}
+    function release(){
+      if(go)return;go=true;
+      if(tm)W.clearTimeout(tm);
+      try{if(po)po.disconnect();}catch(_){}
+      finish();
+    }
+    (function poll(){
+      tm=0;
+      if(ended||failed)return;
+      var now=W.performance.now();
+      if(now-lastTick-50>BUSY_MS)busy(now); // 2) taymer siljishi (longtask yo‘q muhitlar uchun)
+      lastTick=now;
+      var quiet=now-lastBusy>=QUIET_MS&&D.readyState==='complete';
+      if(quiet||now-t0>=MAX_WAIT){release();return;}
+      tm=W.setTimeout(poll,50);
+    })();
+  }
+  var api={mark:mark,done:gate,fail:fail,status:function(){return {percent:Math.floor(shown),target:target,ended:ended,failed:failed,gating:gating};}};
   W.__UZMED_SPLASH_V1__=api;
   var longWait=W.setTimeout(function(){
     if(!ended&&!finishing&&!failed)fail('Yuklanish juda uzoq davom etdi. Internetni tekshiring va qayta urinib ko‘ring.');
