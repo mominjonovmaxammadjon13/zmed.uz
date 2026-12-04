@@ -3,10 +3,11 @@
    ----------------------------------------------------------------------------
    "Protokol AI — klinik savol berish" bloki oddiy yig'iladigan qator edi,
    javob esa bitta yaxlit matn bo'lib chiqardi. Endi:
-     • sarlavha, qisqa izoh va tayyor savol tugmalari
-     • savol — javob ko'rinishi (suhbat), javob bo'limlarga ajratilgan
-     • katta matn maydoni va yumaloq yuborish tugmasi, Enter bilan yuborish
-     • javobdan nusxa olish
+     • bitta shaffof (glass) qator: belgi, savol maydoni, yuborish tugmasi
+     • savol — javob ko'rinishi (suhbat), javob bo'limlarga ajratilgan;
+       sarlavha va tozalash tugmasi faqat suhbat boshlanganda chiqadi
+     • Enter bilan yuborish, javobdan nusxa olish (v2: ortiqcha misol,
+       chip va izohlar olib tashlandi)
    Javobni ASL dvigatel beradi (#v784q → #v784go → #v784out); bu modul faqat
    ko'rinish. Asl blok yashirin holda ishlashda davom etadi.
    Additive; o'chirish uchun index.html dagi bitta qatorni olib tashlang.
@@ -26,12 +27,6 @@
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>'; }
   function el(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-
-  var CHIPS = [
-    ['Davolash', 'davolash'], ['Dozalar', 'doza'], ['Tashxis mezonlari', 'tashxis mezonlari'],
-    ['Shoshilinch yordam', 'shoshilinch yordam'], ['Monitoring', 'monitoring']
-  ];
-  var EXAMPLES = ['Bronxial astma davolash', 'Anafilaksiya shoshilinch yordam', 'Atopik dermatit bolalarda doza'];
 
   var ui = null, busy = false, outObs = null;
 
@@ -75,7 +70,7 @@
     var o = orig();
     if (!text || busy || !o.q || !o.go || !o.out) return;
     busy = true; ui.send.disabled = true;
-    ui.empty.hidden = true;
+    ui.card.classList.add('has-thread');
     var turn = el('div', 'upa-turn');
     turn.appendChild(el('div', 'upa-q', text));
     var a = el('div', 'upa-a');
@@ -108,8 +103,9 @@
       };
     }
     function capture() {
-      var t = (o.out.innerText || o.out.textContent || '').trim();
+      var t = (o.out.textContent || '').trim();
       if (!t || (t === before.trim() && Date.now() - started < 1500)) return;
+      if (t.length < 80 && /(tekshirilmoqda|qidirilmoqda|yuklanmoqda|kutilmoqda)/i.test(t)) return;
       if (t !== lastText) {
         lastText = t;
         renderAnswer(t, body);
@@ -143,58 +139,34 @@
     if (cur) cur.remove();
     var card = el('section', 'upa-card'); card.id = 'upaCard';
     card.setAttribute('aria-label', 'Protokol AI');
+
+    /* Sarlavha faqat suhbat boshlanganda ko'rinadi */
     var head = el('div', 'upa-head');
-    head.innerHTML = '<span class="upa-badge">' + ic('spark') + '</span>';
-    var ht = el('div', 'upa-ht');
-    ht.appendChild(el('b', '', 'Protokol AI'));
-    ht.appendChild(el('span', '', 'Kasallik yoki savolni yozing. Avval UZMED protokoli, keyin AI javob beradi.'));
-    head.appendChild(ht);
+    head.appendChild(el('b', '', 'Protokol AI'));
     var clr = el('button', 'upa-icon'); clr.type = 'button'; clr.title = 'Suhbatni tozalash'; clr.setAttribute('aria-label', 'Suhbatni tozalash');
     clr.innerHTML = ic('trash');
-    clr.addEventListener('click', function () { thread.replaceChildren(); empty.hidden = false; });
+    clr.addEventListener('click', function () { thread.replaceChildren(); card.classList.remove('has-thread'); input.focus(); });
     head.appendChild(clr);
     card.appendChild(head);
 
     var thread = el('div', 'upa-thread');
-    var empty = el('div', 'upa-empty');
-    empty.appendChild(el('div', 'upa-empty-h', 'Masalan:'));
-    var ex = el('div', 'upa-examples');
-    EXAMPLES.forEach(function (t) {
-      var b = el('button', 'upa-ex', t); b.type = 'button';
-      b.addEventListener('click', function () { ask(t); });
-      ex.appendChild(b);
-    });
-    empty.appendChild(ex);
-    card.appendChild(empty);
+    var empty = el('div', 'upa-empty'); empty.hidden = true;
     card.appendChild(thread);
 
-    var chips = el('div', 'upa-chips');
-    CHIPS.forEach(function (c) {
-      var b = el('button', 'upa-chip', c[0]); b.type = 'button';
-      b.addEventListener('click', function () {
-        var v = input.value.trim();
-        input.value = v ? (v.replace(new RegExp('\\s*(' + CHIPS.map(function (x) { return x[1]; }).join('|') + ')$', 'i'), '') + ' ' + c[1]) : '';
-        if (!v) { input.placeholder = 'Kasallik nomi + ' + c[1] + ' (masalan: astma ' + c[1] + ')'; }
-        input.focus(); autosize();
-      });
-      chips.appendChild(b);
-    });
-    card.appendChild(chips);
-
     var bar = el('form', 'upa-bar');
+    var badge = el('span', 'upa-badge'); badge.innerHTML = ic('spark');
     var input = el('textarea', 'upa-input'); input.rows = 1;
-    input.placeholder = 'Kasallik yoki savol yozing…';
+    input.placeholder = 'Protokol AI ga savol bering';
     input.setAttribute('aria-label', 'Protokol AI savoli');
     var send = el('button', 'upa-send'); send.type = 'submit'; send.disabled = true;
     send.setAttribute('aria-label', 'Yuborish'); send.innerHTML = ic('send');
-    bar.appendChild(input); bar.appendChild(send);
+    bar.appendChild(badge); bar.appendChild(input); bar.appendChild(send);
     bar.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); });
     input.addEventListener('input', autosize);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
     });
     card.appendChild(bar);
-    card.appendChild(el('p', 'upa-note', 'Javob klinik qaror emas: doza va tavsiyani bemorga moslab, shifokor tasdiqlaydi.'));
 
     o.det.before(card);
     o.det.classList.add('upa-hidden-orig');
@@ -207,46 +179,52 @@
     var s = D.createElement('style'); s.id = 'upa-css';
     s.textContent = [
       '.uzmed-protocol-ai-details.upa-hidden-orig{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important}',
-      '.upa-card{margin:0 0 14px;padding:16px;border-radius:20px;border:1px solid var(--um-line,#e5e5ea);background:var(--um-surface,#fff);color:var(--um-ink,#111)}',
-      '.upa-head{display:flex;align-items:flex-start;gap:12px}',
-      '.upa-badge{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:rgba(124,92,255,.14);color:#7c5cff}',
-      '.upa-badge svg{width:22px;height:22px}',
-      '.upa-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.upa-ht b{font-size:17px;letter-spacing:-.2px}',
-      '.upa-ht span{font-size:13px;line-height:1.45;color:var(--um-muted,#6c6c70)}',
-      '.upa-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--um-soft,#f2f2f7);color:var(--um-muted,#6c6c70);cursor:pointer}',
+      '.upa-card{margin:0 0 18px;padding:6px;border-radius:22px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);',
+      ' -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);',
+      ' box-shadow:0 10px 30px rgba(15,23,42,.07),inset 0 1px 0 rgba(255,255,255,.9);color:var(--um-ink,#111)}',
+      'body.dark-mode .upa-card{border-color:rgba(255,255,255,.12);background:rgba(44,44,46,.55);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}',
+      '@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.upa-card{background:var(--um-surface,#fff)}}',
+      '.upa-head{display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 2px 12px}',
+      '.upa-card.has-thread .upa-head{display:flex}',
+      '.upa-head b{font-size:14px;font-weight:700;letter-spacing:-.1px;color:var(--um-ink,#111)}',
+      '.upa-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--um-muted,#8e8e93);cursor:pointer}',
       '.upa-icon svg{width:18px;height:18px}',
-      '.upa-empty{margin:14px 0 2px}.upa-empty[hidden]{display:none}',
-      '.upa-empty-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--um-muted,#6c6c70);margin:0 0 8px}',
-      '.upa-examples{display:flex;flex-direction:column;gap:8px}',
-      '.upa-ex{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--um-line,#e5e5ea);background:var(--um-soft,#f2f2f7);color:var(--um-ink,#111);font:inherit;font-size:14px;text-align:left;cursor:pointer}',
-      '.upa-thread{display:flex;flex-direction:column;gap:14px;margin-top:12px}.upa-thread:empty{display:none}',
-      '.upa-turn{display:flex;flex-direction:column;gap:10px;scroll-margin-top:80px}',
-      '.upa-q{align-self:flex-end;max-width:85%;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--um-accent,#0071e3);color:#fff;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}',
-      '.upa-a{border-radius:4px 18px 18px 18px;border:1px solid var(--um-line,#e5e5ea);background:var(--um-soft,#f2f2f7);padding:12px 14px}',
-      '.upa-a-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.upa-a-head b{flex:1;font-size:13px}',
-      '.upa-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(124,92,255,.14);color:#7c5cff}.upa-av svg{width:15px;height:15px}',
-      '.upa-copy{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--um-line,#e5e5ea);border-radius:999px;background:var(--um-surface,#fff);color:var(--um-ink,#111);font:inherit;font-size:12px;font-weight:600;cursor:pointer}',
+      '.upa-empty,.upa-empty[hidden]{display:none}',
+      '.upa-thread{display:flex;flex-direction:column;gap:12px;padding:8px 8px 10px}.upa-thread:empty{display:none}',
+      '.upa-turn{display:flex;flex-direction:column;gap:8px;scroll-margin-top:84px}',
+      '.upa-q{align-self:flex-end;max-width:85%;padding:9px 14px;border-radius:18px 18px 6px 18px;background:var(--um-accent,#0071e3);color:#fff;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}',
+      '.upa-a{align-self:stretch;padding:2px 4px}',
+      '.upa-a-head{display:flex;align-items:center;justify-content:flex-end;gap:8px;order:2}',
+      '.upa-a-head .upa-av,.upa-a-head b{display:none}',
+      '.upa-a{display:flex;flex-direction:column}',
+      '.upa-a-body{order:1}',
+      '.upa-copy{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin-top:6px;padding:0 10px;border:0;border-radius:999px;background:rgba(120,120,128,.12);color:var(--um-muted,#6c6c70);font:inherit;font-size:12px;font-weight:600;cursor:pointer}',
       '.upa-copy[hidden]{display:none}.upa-copy svg{width:14px;height:14px}',
-      '.upa-a-title{font-size:16px;font-weight:700;line-height:1.35;margin:2px 0 6px}',
-      '.upa-a-sec{margin-top:10px;padding-top:10px;border-top:1px solid var(--um-line,#e5e5ea)}',
-      '.upa-a-sec h5{margin:0 0 4px;font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--um-muted,#6c6c70)}',
+      '.upa-a-title{font-size:16px;font-weight:700;line-height:1.35;margin:2px 0 4px}',
+      '.upa-a-sec{margin-top:10px}',
+      '.upa-a-sec h5{margin:0 0 3px;font-size:13px;font-weight:700;color:var(--um-ink,#111)}',
       '.upa-a-sec.is-alert h5{color:#d93025}',
-      '.upa-a-sec ul{margin:0;padding-left:18px}.upa-a-sec li{margin:4px 0;font-size:14.5px;line-height:1.55}',
-      '.upa-a-sec p{margin:4px 0;font-size:14.5px;line-height:1.55}',
-      '.upa-typing{display:flex;align-items:center;gap:5px;color:var(--um-muted,#6c6c70);font-size:13px}',
+      '.upa-a-sec ul{margin:0;padding-left:18px}.upa-a-sec li{margin:3px 0;font-size:15px;line-height:1.55}',
+      '.upa-a-sec li::marker{color:var(--um-muted,#8e8e93)}',
+      '.upa-a-sec p{margin:3px 0;font-size:15px;line-height:1.55}',
+      '.upa-a-body::after{content:"AI javobi klinik qaror emas — shifokor tasdiqlaydi.";display:block;margin-top:8px;font-size:11.5px;color:var(--um-muted,#8e8e93)}',
+      '.upa-a-body:has(.upa-typing)::after,.upa-a-body:has(.upa-err)::after{content:none}',
+      '.upa-typing{display:flex;align-items:center;gap:5px;padding:6px 0;color:var(--um-muted,#6c6c70);font-size:13px}',
       '.upa-typing i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;animation:upaDot 1.1s infinite}',
       '.upa-typing i:nth-child(2){animation-delay:.15s}.upa-typing i:nth-child(3){animation-delay:.3s}.upa-typing span{margin-left:6px}',
       '@keyframes upaDot{0%,80%,100%{opacity:.25}40%{opacity:1}}',
       '.upa-err{margin:0;color:#d93025;font-size:14px}',
-      '.upa-chips{display:flex;gap:8px;overflow-x:auto;margin:14px -2px 0;padding:0 2px;scrollbar-width:none}.upa-chips::-webkit-scrollbar{display:none}',
-      '.upa-chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--um-line,#e5e5ea);background:var(--um-surface,#fff);color:var(--um-ink,#111);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}',
-      '.upa-bar{display:flex;align-items:flex-end;gap:8px;margin-top:10px;padding:6px 6px 6px 14px;border-radius:22px;border:1px solid var(--um-line,#e5e5ea);background:var(--um-soft,#f2f2f7)}',
-      '.upa-bar:focus-within{border-color:var(--um-accent,#0071e3)}',
-      '.upa-input{flex:1;min-width:0;min-height:40px;max-height:160px;padding:9px 0;border:0;outline:0;background:transparent;color:var(--um-ink,#111);font:inherit;font-size:16px;line-height:1.4;resize:none}',
-      '.upa-send{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--um-accent,#0071e3);color:#fff;cursor:pointer;transition:opacity .15s ease}',
-      '.upa-send:disabled{opacity:.35;cursor:default}.upa-send svg{width:20px;height:20px}',
-      '.upa-note{margin:10px 2px 0;font-size:12px;line-height:1.45;color:var(--um-muted,#6c6c70)}',
-      '.upa-icon:focus-visible,.upa-ex:focus-visible,.upa-chip:focus-visible,.upa-send:focus-visible,.upa-copy:focus-visible{outline:2px solid var(--um-accent,#0071e3);outline-offset:2px}',
+      '.upa-bar{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0;border:0;background:transparent}',
+      '.upa-card.has-thread .upa-bar{padding-top:6px;border-top:1px solid rgba(120,120,128,.16)}',
+      '.upa-badge{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:rgba(124,92,255,.14);color:#7c5cff}',
+      '.upa-badge svg{width:20px;height:20px}',
+      '.upa-input{flex:1;min-width:0;min-height:40px;max-height:160px;padding:9px 0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--um-ink,#111);font:inherit;font-size:16px;line-height:1.4;resize:none}',
+      '.upa-input::placeholder{color:var(--um-muted,#8e8e93);opacity:1}',
+      '.upa-send{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--um-accent,#0071e3);color:#fff;cursor:pointer;transition:opacity .15s ease,transform .12s ease}',
+      '.upa-send:active{transform:scale(.94)}',
+      '.upa-send:disabled{opacity:.3;cursor:default}.upa-send svg{width:20px;height:20px}',
+      '.upa-card:focus-within{border-color:rgba(124,92,255,.45)}',
+      '.upa-icon:focus-visible,.upa-send:focus-visible,.upa-copy:focus-visible{outline:2px solid var(--um-accent,#0071e3);outline-offset:2px}',
       '@media (prefers-reduced-motion:reduce){.upa-typing i{animation:none;opacity:.6}}'
     ].join('\n');
     D.head.appendChild(s);

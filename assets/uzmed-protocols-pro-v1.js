@@ -24,7 +24,7 @@
   if (W.__UZMED_PROTOCOLS_PRO_V1__) return;
   W.__UZMED_PROTOCOLS_PRO_V1__ = true;
 
-  var NS = W.UZMEDProtocolsPro = { version: '2.1', ready: false, allowed: false, count: 0, specialties: 0 };
+  var NS = W.UZMEDProtocolsPro = { version: '2.2', ready: false, allowed: false, count: 0, specialties: 0 };
   var PREFIX = 'pro__';
 
   /* ── Mutaxassislik ro'yxati (tartib = ko'rsatish tartibi) ── */
@@ -437,6 +437,9 @@
     });
     return cache;
   }
+  /* Qidiruv takliflari (uzmed-protocols-ui-v2) uchun */
+  NS.records = records;
+  NS.groupLabel = function (d) { return groupByKey(groupOf(d)).label; };
   function node(tag, cls, txt) {
     var e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e;
   }
@@ -588,6 +591,11 @@
     q = String(q || '').trim().toLocaleLowerCase();
     var res = records().filter(function (r) {
       if (!q) return view.spec ? r.g === view.spec : true;
+      /* 1–2 harfda faqat nom yoki MKB kodi bo'yicha (butun matn juda ko'p mos keladi) */
+      if (q.length < 3) {
+        var nm = String(r.data.name || '').toLocaleLowerCase(), cd = String(r.data.icd || '').toLocaleLowerCase();
+        return nm.indexOf(q) === 0 || nm.indexOf(' ' + q) >= 0 || cd.indexOf(q) >= 0;
+      }
       return r.text.indexOf(q) >= 0;
     });
     if (q) {
