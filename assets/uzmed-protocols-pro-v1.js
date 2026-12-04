@@ -24,7 +24,7 @@
   if (W.__UZMED_PROTOCOLS_PRO_V1__) return;
   W.__UZMED_PROTOCOLS_PRO_V1__ = true;
 
-  var NS = W.UZMEDProtocolsPro = { version: '2.0', ready: false, allowed: false, count: 0, specialties: 0 };
+  var NS = W.UZMEDProtocolsPro = { version: '2.1', ready: false, allowed: false, count: 0, specialties: 0 };
   var PREFIX = 'pro__';
 
   /* ── Mutaxassislik ro'yxati (tartib = ko'rsatish tartibi) ── */
@@ -546,6 +546,7 @@
     var shown = view.emerg ? list.filter(function (r) { return r.em; }) : list;
     if (!shown.length) frag.appendChild(node('div', 'uzp-empty', 'Mos protokol topilmadi.'));
     else frag.appendChild(rowsCard(shown, false));
+    if (view.spec === 'allergo' && !q) { var at = atlasCard(); if (at) frag.appendChild(at); }
   }
   function resultsView(frag, list, q) {
     var head = node('div', 'uzp-head');
@@ -658,53 +659,42 @@
   NS.refresh = refresh;
 
   /* ── Qo'shimcha bo'limlar: eski kartalar bir xil uslubda (asl elementlar bosiladi) ── */
-  function tools() {
-    var sc = D.getElementById('assosi-screen'), wrap = D.getElementById('protoSearchWrap');
-    if (!sc || !wrap) return;
-    var box = D.getElementById('uzpTools');
-    if (box && box.parentNode === sc && box.previousElementSibling === wrap) return;
-    if (box) box.remove();
-    box = node('section', 'uzp-tools'); box.id = 'uzpTools';
-    box.appendChild(node('h3', 'uzp-h uzp-tools-h', 'Qo‘shimcha bo‘limlar'));
+  /* Eski "Allergologiya ma'lumotnomasi" (MKB kodlari bo'yicha 11 ta ro'yxat) —
+     alohida karta emas, Allergologiya yo'nalishi ichida ko'rsatiladi. */
+  function atlasItems() {
+    var sc = D.getElementById('assosi-screen'); if (!sc) return [];
+    var out = [];
+    Array.prototype.forEach.call(sc.querySelectorAll(':scope > .cat-item, :scope > .cat-list > .cat-item'), function (el) {
+      if (/showCatScreen/.test(el.getAttribute('onclick') || '')) out.push(el);
+    });
+    return out;
+  }
+  function atlasCard() {
+    var items = atlasItems(); if (!items.length) return null;
+    var wrap = node('section', 'uzp-atlas');
+    var h = node('div', 'uzp-head');
+    h.appendChild(node('h3', 'uzp-h', 'MKB-10 kodlari bo‘yicha ro‘yxatlar'));
+    h.appendChild(node('span', 'uzp-sub', items.length + ' ta guruh'));
+    wrap.appendChild(h);
     var card = node('div', 'uzp-list');
-    function row(icon, title, sub, target) {
-      if (!target) return null;
+    items.forEach(function (el) {
+      var t = clean(el.textContent).replace(/[›>]\s*$/, '').trim();
       var b = node('button', 'uzp-row'); b.type = 'button';
-      b.innerHTML = '<span class="uzp-badge uzp-badge-sm">' + ic(icon) + '</span>';
       var tx = node('span', 'uzp-row-tx');
-      tx.appendChild(node('span', 'uzp-row-name', title));
-      if (sub) tx.appendChild(node('span', 'uzp-row-meta', sub));
+      tx.appendChild(node('span', 'uzp-row-name', t));
+      tx.appendChild(node('span', 'uzp-row-meta', 'Kasalliklar va MKB kodlari ro‘yxati'));
       b.appendChild(tx);
       b.insertAdjacentHTML('beforeend', ic('arrow', 'uzp-row-arrow'));
-      b.addEventListener('click', function () { try { target.click(); } catch (e) {} });
+      b.addEventListener('click', function () { try { el.click(); } catch (e) {} });
       card.appendChild(b);
-      return b;
-    }
-    row('search', 'Aqlli qidiruv', 'Belgi yoki kasallik bo‘yicha — MKB va dorilar', sc.querySelector('.uss-card'));
-    row('scan', 'DICOM ko‘ruvchi', 'KT, MRT va rentgen tasvirlarini ochish', sc.querySelector('.udv-card'));
-    var dose = null, atlas = [];
-    Array.prototype.forEach.call(sc.querySelectorAll(':scope > .cat-item, :scope > .cat-list > .cat-item'), function (el) {
-      var oc = el.getAttribute('onclick') || '';
-      if (/doza-screen/.test(oc)) dose = el; else if (/showCatScreen/.test(oc)) atlas.push(el);
     });
-    row('syringe', 'Dozalash jadvali', 'Bolalar va kattalar uchun', dose);
-    if (atlas.length) {
-      var head = row('book', 'Allergologiya ma’lumotnomasi', atlas.length + ' ta bo‘lim', { click: function () {} });
-      var sub = node('div', 'uzp-sublist'); sub.hidden = true;
-      atlas.forEach(function (el) {
-        var t = clean(el.textContent).replace(/[›>]\s*$/, '').trim();
-        var b = node('button', 'uzp-subrow', t); b.type = 'button';
-        b.addEventListener('click', function () { try { el.click(); } catch (e) {} });
-        sub.appendChild(b);
-      });
-      head.setAttribute('aria-expanded', 'false');
-      head.addEventListener('click', function () {
-        sub.hidden = !sub.hidden; head.setAttribute('aria-expanded', String(!sub.hidden));
-      });
-      head.after(sub);
-    }
-    box.appendChild(card);
-    wrap.after(box);
+    wrap.appendChild(card);
+    return wrap;
+  }
+  /* Protokollar bo'limidagi takroriy bloklar menyuda bor — bu yerda yashiriladi */
+  function tools() {
+    var sc = D.getElementById('assosi-screen'); if (!sc) return;
+    var old = D.getElementById('uzpTools'); if (old) old.remove();
     sc.classList.add('uzp-on');
   }
 
@@ -954,6 +944,8 @@
   var CSS = [
     '#assosi-screen.uzp-on > .cat-list,#assosi-screen.uzp-on > .cat-item,#assosi-screen.uzp-on > .banner-wrap{display:none!important}',
     '#assosi-screen.uzp-on #protoChips{display:none!important}',
+    '#assosi-screen.uzp-on .ur-specialist-link,#assosi-screen.uzp-on #urTools,#assosi-screen.uzp-on #upHomeLink,#assosi-screen.uzp-on .um-home > .um-section-title{display:none!important}',
+    '.uzp-atlas{margin-top:22px}',
     '.uzp-hidden{display:none!important}',
     '.uzp-ic{width:22px;height:22px;flex:none}',
     '.uzp-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 2px 10px}',
