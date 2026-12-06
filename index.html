@@ -448,12 +448,6 @@ document.addEventListener('DOMContentLoaded', async function() {
       if (p) await p;
     }
     window.__UZMED_SPLASH_V1__?.mark(87,'Dastur modullari ishga tushdi');
-    // Pull-to-refresh belongs to the reconstructed application, not the
-    // temporary startup shell (which replaceWith discards).
-    const pullRefreshLoader = document.createElement('script');
-    pullRefreshLoader.id = 'uzmed-ptr-loader-v3';
-    pullRefreshLoader.src = '/assets/uzmed-pull-refresh-20261102-v3.js?v=3';
-    document.body.appendChild(pullRefreshLoader);
     // Babel standalone auto-transforms type=text/babel on DOMContentLoaded,
     // which fired before we swapped the document. Trigger manually if present.
     if (window.Babel && typeof window.Babel.transformScriptTags === 'function') {
