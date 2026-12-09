@@ -1,0 +1,22 @@
+/* UZMED · Tibbiy huquq — qorong'i mavzu kontrast tuzatishi v1 (additive, faqat CSS).
+ * Sabab: iframe ichida ilova bayroqlari (body.dark-mode / data-uzmed-ux-theme) yo'q, shuning uchun
+ * liquid-glass fonni "kunduzgi" (och #EEF3F8) qiladi, rang tizimi esa (html[data-uzc-theme=dark]) kartalarni
+ * qorong'i shaffof shishaga o'tkazadi -> kulrang aralash fon; havola rangi body darajasida --uzc-primary (#0071E3)
+ * ga majburlangan. Mavzu faqat ilovaning o'z belgisi bo'yicha: html[data-uzc-theme] (ilovaning color-system
+ * skripti saqlangan "uzmed_theme" dan qo'yadi) yoki html[data-uzmed-ux-theme]. tizim (OS) rang sxemasi so'rovi ishlatilmaydi. */
+
+/* 1) Sahifa foni: liquid-glass "dark" qiymatlari (asosiy ilova bilan bir xil) */
+html.uzm-lg:not(#uzhq1):not(#uzhq2):not(#uzhq3):not(#uzhq4):not(#uzhq5)[data-uzc-page="legal"]:is([data-uzmed-ux-theme="dark"],[data-uzc-theme="dark"]:not([data-uzmed-ux-theme])){
+  --bg1:rgba(37,99,235,.8);--bg2:rgba(225,29,72,.62);--bg3:rgba(20,184,166,.6);--silk:rgba(255,255,255,.035);
+  background:#070b14!important;color-scheme:dark}
+
+/* 2) Matn ranglari: havolalar va aksentlar — Apple dark link ko'k (#409CFF = --uzc-accent), ikkinchi darajali matn */
+:root:not(#uzhq1):not(#uzhq2):not(#uzhq3):not(#uzhq4):not(#uzhq5)[data-uzc-page="legal"]:is([data-uzmed-ux-theme="dark"],[data-uzc-theme="dark"]:not([data-uzmed-ux-theme])) :is(.brand,.eyebrow,.feature-tail,.result h3 a,.legal-source-card a,.legal-agent-sources a,.foot a,p a){
+  color:#6cb6ff!important}
+:root:not(#uzhq1):not(#uzhq2):not(#uzhq3):not(#uzhq4):not(#uzhq5)[data-uzc-page="legal"]:is([data-uzmed-ux-theme="dark"],[data-uzc-theme="dark"]:not([data-uzmed-ux-theme])) :is(.hero p,.feature small,.small,.foot,#loading,.result footer,.result .tag){
+  color:#b4b9c6!important}
+
+/* 3) bo-lim.html (bo'lim sahifasi): havola/aksent sinflari. To'ldirilgan tugmalar (.link-button, .primary) va
+      .back o'z ranglarida qoladi. */
+:root:not(#uzhq1):not(#uzhq2):not(#uzhq3):not(#uzhq4):not(#uzhq5)[data-uzc-page="legal"]:is([data-uzmed-ux-theme="dark"],[data-uzc-theme="dark"]:not([data-uzmed-ux-theme])) :is(.crumb a,.hero-kicker,.tag,.tabs a[aria-current],.quiet,.source-button,.source-pill,.doclinks a:not(.primary),.record summary::after){
+  color:#6cb6ff!important}
