@@ -36,7 +36,7 @@
     var h = D.querySelector('#uzmedWorkspaceHeader .uxn-heading-section'); if (!h) return;
     for (var i = 0; i < TITLES.length; i++) {
       var sc = D.getElementById(TITLES[i][0]);
-      if (sc && sc.classList.contains('active') && vis(sc)) {
+      if (sc && sc.classList.contains('active') && (h.textContent === TITLES[i][1] || vis(sc))) {
         if (h.textContent !== TITLES[i][1]) { h.dataset.uznfPrev = h.textContent; h.textContent = TITLES[i][1]; }
         return;
       }
@@ -46,7 +46,7 @@
   function schedule() { if (pending) return; pending = true; W.requestAnimationFrame(function () { pending = false; heading(); }); }
   /* UZMED bundleri documentElement ni almashtiradi — kuzatuvchi eski tugunda
      qolib ketmasligi uchun ulanishni vaqti-vaqti bilan tekshiramiz (yengil). */
-  var hostObs = null, hostEl = null, hdObs = null, hdEl = null;
+  var hostObs = null, hostEl = null, hdObs = null, hdEl = null, fixWin = 0, fixCnt = 0;
   function attach() {
     var host = D.querySelector('.screens'), hd = D.getElementById('uzmedWorkspaceHeader');
     if (typeof MutationObserver !== 'function') return;
@@ -58,7 +58,14 @@
     }
     if (hd && hd !== hdEl) {
       if (hdObs) hdObs.disconnect();
-      hdEl = hd; hdObs = new MutationObserver(schedule);
+      /* Sarlavha matni boshqa skript tomonidan almashtirilsa — shu zahoti (ekran
+         chizilishidan oldin) qaytariladi: yozuv miltillamaydi. Zanjir chegarasi bor. */
+      hdEl = hd; hdObs = new MutationObserver(function () {
+        var now = Date.now();
+        if (now - fixWin > 1000) { fixWin = now; fixCnt = 0; }
+        if (++fixCnt > 40) { schedule(); return; }
+        heading();
+      });
       hdObs.observe(hd, { subtree: true, childList: true, characterData: true });
       schedule();
     }
