@@ -53,3 +53,9 @@
 }
 
 @media screen{.qf .qv-pro-tag{white-space:nowrap;flex-shrink:0}.qf .qv-launch>div{min-width:0;flex:1}}
+
+/* Sarlavha (UZMED / bo'lim nomi): telefon matn kattalashtirilganda ham ustma-ust tushmasin va kesilmasin. */
+html[data-uzmed-ux='on'] .uxn-header{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html[data-uzmed-ux='on'] .uxn-heading{overflow:visible;justify-content:center;gap:2px;line-height:1.2}
+html[data-uzmed-ux='on'] .uxn-heading-brand{line-height:1.15;white-space:nowrap}
+html[data-uzmed-ux='on'] .uxn-heading-section{line-height:1.25;padding-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
