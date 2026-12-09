@@ -1,0 +1,65 @@
+/* UZMED fluid layout v2 (v1 + bosh sahifadan ochilgan yon menyuda yozuvlar yo'qolmasin)
+   Faqat o'lcham: keng ekranda bosh sahifa to'liq kengayadi, past ekranda ixchamlashadi.
+   Rang, funksiya, DOM va ma'lumotga tegilmaydi. O'chirish: uzmed-fluid-layout-v1.js qatorini olib tashlang. */
+
+/* 1) Keng ekran: 1175px ustun o'rniga mavjud kenglikning deyarli hammasi */
+@media (min-width: 1024px) {
+  html body #uzmed-home-screen #uzmedNeonHome {
+    max-width: min(100%, 1760px) !important;
+    width: 100% !important;
+  }
+  html body #uzmed-home-screen { padding-left: clamp(16px, 2vw, 40px) !important; padding-right: clamp(16px, 2vw, 40px) !important; }
+}
+
+/* 2) Past balandlikdagi kompyuter ekrani (1366x768, noutbuk): hamma narsa bir ekranga sig'sin */
+@media (min-width: 900px) and (max-height: 1000px) {
+  html body #uzmedNeonHome .unh-head { min-height: 64px !important; margin-bottom: 8px !important; padding-bottom: 6px !important; }
+  html body #uzmedNeonHome .unh-hero { min-height: 190px !important; padding-top: 22px !important; padding-bottom: 22px !important; margin-bottom: 12px !important; }
+  html body #uzmedNeonHome .unh-hero h1 { font-size: clamp(28px, 3.2vw, 44px) !important; margin-bottom: 10px !important; }
+  html body #uzmedNeonHome .unh-hero p { font-size: clamp(15px, 1.6vw, 22px) !important; }
+  html body #uzmedNeonHome .unh-grid { gap: 12px !important; }
+  html body #uzmedNeonHome .unh-grid.big, html body #uzmedNeonHome .unh-grid.small { margin-bottom: 12px !important; }
+  html body #uzmedNeonHome .unh-grid.big .unh-grid-button { min-height: 104px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+  html body #uzmedNeonHome .unh-grid.small .unh-grid-button { min-height: 92px !important; padding-top: 10px !important; padding-bottom: 10px !important; gap: 14px !important; }
+  html body #uzmedNeonHome .unh-grid.small .unh-grid-button > svg { width: 44px !important; height: 44px !important; min-width: 44px !important; }
+  html body #uzmedNeonHome .unh-grid.big .unh-grid-button > svg { width: 52px !important; height: 52px !important; min-width: 52px !important; }
+  html body #uzmedNeonHome .unh-card-copy small { margin-top: 4px !important; }
+}
+@media (min-width: 900px) and (max-height: 720px) {
+  html body #uzmedNeonHome .unh-hero { min-height: 150px !important; }
+  html body #uzmedNeonHome .unh-grid.big .unh-grid-button { min-height: 88px !important; }
+  html body #uzmedNeonHome .unh-grid.small .unh-grid-button { min-height: 78px !important; }
+}
+
+/* 3) Telefon/planshet: gorizontal siljish bo'lmasin */
+html body #uzmedNeonHome { overflow-x: clip; }
+
+/* 4) Tor telefon: sarlavha qatori (logo + PRO + karnay + Chat) bir-birining ustiga chiqmasin */
+@media (max-width: 430px) {
+  html body #uzmedNeonHome .unh-head { gap: 6px !important; }
+  html body #uzmedNeonHome .unh-menu { width: 26px !important; }
+  html body #uzmedNeonHome .unh-brand { gap: 5px !important; min-width: 0 !important; }
+  html body #uzmedNeonHome .unh-brand-text { min-width: 0 !important; }
+  html body #uzmedNeonHome .unh-brand-text strong { font-size: 20px !important; }
+  html body #uzmedNeonHome .unh-brand-text small { font-size: 9.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  html body #uzmedNeonHome .unh-actions { gap: 6px !important; }
+}
+@media (max-width: 430px) {
+  html body #uzmedNeonHome .unh-chat { padding-left: 12px !important; padding-right: 12px !important; gap: 6px !important; }
+  html body #uzmedNeonHome .unh-voice { width: 36px !important; }
+  html body #uzmedNeonHome .unh-actions > :not(.unh-chat):not(.unh-voice) { transform-origin: right center; }
+}
+
+/* 5) Yon menyu "yig'ilgan" (compact) holatda qolgan bo'lsa ham, bosh sahifadagi ☰ orqali
+      ochilgan keng panelda yozuvlar to'liq ko'rinsin (faqat shu panel ochiq paytda). */
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar { padding-inline: 12px !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-brand,
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-nav-label,
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-group-title,
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-footnote,
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-new-chat span { display: block !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-search { display: flex !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-sidebar-top { flex-direction: row !important; justify-content: space-between !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-nav-button { justify-content: flex-start !important; padding-inline: 10px !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-new-chat { padding-inline: 12px !important; }
+html.unh-menu-open[data-uzmed-ux='on'][data-uzmed-sidebar-size='compact'] #uzmedSidebar .uxn-compose { width: auto !important; padding-inline: 14px !important; }
