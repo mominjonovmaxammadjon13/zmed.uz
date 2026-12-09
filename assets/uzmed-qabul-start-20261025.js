@@ -134,7 +134,9 @@
    filter:'<path d="M3 5h18l-7 8v5l-4 2v-7z"/>',
    patients:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M17 5a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 4 5"/>',
    journal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
-   columns:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/>'
+   columns:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/>',
+   edit:'<path d="m16 3 5 5-12 12-6 1 1-6Z"/><path d="m14 5 5 5"/>',
+   trash:'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>'
   };
   function icon(key){
    const node=h('span','qregistry-icon');node.setAttribute('aria-hidden','true');
@@ -251,6 +253,71 @@
    filterButton.replaceChildren(icon('filter'),D.createTextNode('Filtrlar'));
    if(activeFilters)filterButton.append(h('span','qregistry-badge',activeFilters));
   }
+  function manageStyle(){
+   if(D.getElementById('qrm-style'))return;
+   const style=h('style');style.id='qrm-style';
+   style.textContent='.qrm-row{display:flex;align-items:center;gap:6px}.qrm-row .qstart-patient{flex:1 1 auto;min-width:0}'
+    +'.qrm-actions{display:flex;flex:none;gap:6px}'
+    +'.qrm-icon{appearance:none;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:14px;border:1px solid var(--registry-line,rgba(128,128,128,.3));background:var(--registry-field,rgba(128,128,128,.12));color:var(--registry-muted,inherit);cursor:pointer;transition:background .15s,color .15s,transform .15s}'
+    +'.qrm-icon svg{width:18px;height:18px;display:block}.qrm-icon:hover{color:var(--registry-text,inherit)}.qrm-icon:active{transform:scale(.94)}'
+    +'.qrm-icon.qrm-danger{color:#e0746f}.qrm-icon.qrm-danger:hover{background:rgba(224,116,111,.16);color:#ff8f8a}'
+    +'.qrm-icon:focus-visible,.qrm-btn:focus-visible{outline:2px solid var(--registry-active,#00c876);outline-offset:2px}'
+    +'.qrm-dialog{width:min(92vw,380px);padding:22px 20px 18px;border:1px solid var(--registry-line,rgba(128,128,128,.3));border-radius:22px;background:var(--registry-panel,#fff);color:var(--registry-text,#111);box-shadow:0 24px 60px rgba(0,0,0,.45)}'
+    +'.qrm-dialog::backdrop{background:rgba(2,10,8,.62)}.qrm-dialog h2{margin:0 0 8px;font-size:18px}.qrm-dialog p{margin:0 0 8px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}'
+    +'.qrm-dialog .qrm-hint{color:var(--registry-muted,#666);font-size:13px}.qrm-buttons{display:flex;gap:10px;margin-top:16px}'
+    +'.qrm-btn{appearance:none;flex:1;min-height:44px;padding:10px 12px;border-radius:14px;border:1px solid var(--registry-line,rgba(128,128,128,.3));background:var(--registry-field,rgba(128,128,128,.12));color:inherit;font:inherit;font-weight:700;cursor:pointer}'
+    +'.qrm-btn.qrm-btn-danger{border-color:transparent;background:#c9423d;color:#fff}.qrm-btn:disabled{opacity:.6;cursor:wait}';
+   D.head.append(style);
+  }
+  function manageIcon(key){
+   const node=h('span','');node.setAttribute('aria-hidden','true');
+   node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths[key]+'</svg>';
+   return node;
+  }
+  function confirmDelete(name){
+   const message='«'+name+'» kartasi va uning barcha qabullari ro‘yxatdan o‘chiriladi.';
+   if(typeof D.createElement('dialog').showModal!=='function')return Promise.resolve(W.confirm(message+'\nDavom etasizmi?'));
+   manageStyle();
+   return new Promise(resolve=>{
+    const dialog=h('dialog','qrm-dialog'),title=h('h2','','Bemorni o‘chirish');
+    title.id='qrmDeleteTitle';dialog.setAttribute('aria-labelledby',title.id);
+    const cancel=h('button','qrm-btn','Bekor qilish'),confirm=h('button','qrm-btn qrm-btn-danger','O‘chirish');
+    cancel.type='button';confirm.type='button';
+    const buttons=h('div','qrm-buttons');buttons.append(cancel,confirm);
+    dialog.append(title,h('p','',message),h('p','qrm-hint','Faqat xato kiritilgan bemorni o‘chiring. Ilova ichida qaytarib bo‘lmaydi.'),buttons);
+    let done=false;
+    const finish=value=>{if(done)return;done=true;try{dialog.close();}catch{}dialog.remove();resolve(value);};
+    cancel.onclick=()=>finish(false);confirm.onclick=()=>finish(true);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+    dialog.addEventListener('click',e=>{if(e.target===dialog)finish(false);});
+    (registry?.isConnected?registry:D.body).append(dialog);dialog.showModal();cancel.focus();
+   });
+  }
+  function patientName(p){return [p.last_name,p.first_name,p.middle_name].filter(Boolean).join(' ')||'Bemor';}
+  function editPatient(p){
+   if(!panel.isConnected||actor()!==owner||!clinical)return;
+   const patients=W.UZMEDPatients;
+   if(typeof patients?.openEdit==='function')patients.openEdit(p.patient_id);
+   else if(typeof patients?.openCard==='function')patients.openCard(p.patient_id);
+   else status('Tahrirlash oynasi hali yuklanmadi. Bir necha soniyadan keyin qayta urinib ko‘ring.',true,registry);
+  }
+  async function removePatient(p){
+   if(!panel.isConnected||actor()!==owner||!clinical)return;
+   if(!await confirmDelete(patientName(p)))return;
+   try{
+    await api('/'+encodeURIComponent(p.patient_id),'DELETE');
+    await load();
+    if(panel.isConnected)status('Bemor o‘chirildi.',false,registry);
+   }catch(err){if(panel.isConnected)status(err.message,true,registry);}
+  }
+  function rowActions(p){
+   const name=patientName(p),box=h('span','qrm-actions');
+   for(const [key,label,run,cls] of [['edit','Tahrirlash',()=>editPatient(p),''],['trash','O‘chirish',()=>removePatient(p),' qrm-danger']]){
+    const b=h('button','qrm-icon'+cls);b.type='button';b.title=label;b.setAttribute('aria-label',name+': '+label.toLowerCase());
+    b.append(manageIcon(key));b.onclick=e=>{e.preventDefault();e.stopPropagation();run();};box.append(b);
+   }
+   return box;
+  }
   function openRecord(p){
    if(!panel.isConnected||actor()!==owner||!clinical)return;
    if(view==='journal'){
@@ -298,11 +365,12 @@
       copy.append(h('span','qregistry-patient-name',name));
       if(intakeLabel)copy.append(h('span','qregistry-intake-summary',intakeLabel));
       if(summary.childElementCount)copy.append(summary);
-      link.append(copy,arrow);cell.append(link);
+      link.append(copy,arrow);
+      const line=h('div','qrm-row');line.append(link,rowActions(p));cell.append(line);
      }else cell.textContent=value(p);
     }
    }
-   list.append(table);
+   list.append(table);manageStyle();
    if(total>limit){
     const previous=button('Oldingi',()=>{offset=Math.max(0,offset-limit);load();});
     const next=button('Keyingi',()=>{offset+=limit;load();});
