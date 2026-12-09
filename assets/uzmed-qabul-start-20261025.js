@@ -262,11 +262,18 @@
     +'.qrm-icon svg{width:18px;height:18px;display:block}.qrm-icon:hover{color:var(--registry-text,inherit)}.qrm-icon:active{transform:scale(.94)}'
     +'.qrm-icon.qrm-danger{color:#e0746f}.qrm-icon.qrm-danger:hover{background:rgba(224,116,111,.16);color:#ff8f8a}'
     +'.qrm-icon:focus-visible,.qrm-btn:focus-visible{outline:2px solid var(--registry-active,#00c876);outline-offset:2px}'
-    +'.qrm-dialog{width:min(92vw,380px);padding:22px 20px 18px;border:1px solid var(--registry-line,rgba(128,128,128,.3));border-radius:22px;background:var(--registry-panel,#fff);color:var(--registry-text,#111);box-shadow:0 24px 60px rgba(0,0,0,.45)}'
-    +'.qrm-dialog::backdrop{background:rgba(2,10,8,.62)}.qrm-dialog h2{margin:0 0 8px;font-size:18px}.qrm-dialog p{margin:0 0 8px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}'
-    +'.qrm-dialog .qrm-hint{color:var(--registry-muted,#666);font-size:13px}.qrm-buttons{display:flex;gap:10px;margin-top:16px}'
-    +'.qrm-btn{appearance:none;flex:1;min-height:44px;padding:10px 12px;border-radius:14px;border:1px solid var(--registry-line,rgba(128,128,128,.3));background:var(--registry-field,rgba(128,128,128,.12));color:inherit;font:inherit;font-weight:700;cursor:pointer}'
-    +'.qrm-btn.qrm-btn-danger{border-color:transparent;background:#c9423d;color:#fff}.qrm-btn:disabled{opacity:.6;cursor:wait}';
+    +'.qrm-dialog{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 32px);width:min(calc(100vw - 32px),400px);box-sizing:border-box;padding:26px 22px 20px;border:1px solid var(--registry-line,rgba(128,128,128,.3));border-radius:26px;background:var(--registry-panel,#fff);color:var(--registry-text,#111);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);overflow:auto;animation:qrm-pop .22s cubic-bezier(.2,.9,.3,1.2)}'
+    +'.qrm-dialog::backdrop{background:rgba(2,10,8,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:qrm-fade .2s ease}'
+    +'.qrm-badge{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 14px;border-radius:20px;background:rgba(224,116,111,.14);border:1px solid rgba(224,116,111,.32);color:#ef7f7a}'
+    +'.qrm-badge svg{width:28px;height:28px;display:block}'
+    +'.qrm-dialog h2{margin:0 0 10px;font-size:20px;line-height:1.25;font-weight:800}.qrm-dialog p{margin:0 0 8px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}'
+    +'.qrm-name{display:block;margin:0 auto 10px;padding:8px 12px;border-radius:12px;background:var(--registry-field,rgba(128,128,128,.12));font-weight:700;overflow-wrap:anywhere}'
+    +'.qrm-dialog .qrm-hint{color:var(--registry-muted,#666);font-size:13px}.qrm-buttons{display:flex;gap:10px;margin-top:18px}'
+    +'.qrm-btn{appearance:none;flex:1;min-height:48px;padding:10px 12px;border-radius:16px;border:1px solid var(--registry-line,rgba(128,128,128,.3));background:var(--registry-field,rgba(128,128,128,.12));color:inherit;font:inherit;font-weight:700;cursor:pointer;transition:transform .12s,filter .12s}.qrm-btn:active{transform:scale(.97)}'
+    +'.qrm-btn.qrm-btn-danger{border-color:transparent;background:linear-gradient(180deg,#d9524c,#b93a35);color:#fff;box-shadow:0 8px 20px rgba(185,58,53,.35)}.qrm-btn:disabled{opacity:.6;cursor:wait}'
+    +'.qrm-row-out{transition:opacity .24s,transform .24s;opacity:0;transform:translateX(28px);pointer-events:none}'
+    +'@keyframes qrm-pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}@keyframes qrm-fade{from{opacity:0}to{opacity:1}}'
+    +'@media (prefers-reduced-motion:reduce){.qrm-dialog,.qrm-dialog::backdrop{animation:none}.qrm-row-out{transition:none}}';
    D.head.append(style);
   }
   function manageIcon(key){
@@ -281,10 +288,12 @@
    return new Promise(resolve=>{
     const dialog=h('dialog','qrm-dialog'),title=h('h2','','Bemorni o‘chirish');
     title.id='qrmDeleteTitle';dialog.setAttribute('aria-labelledby',title.id);
+    const badge=h('div','qrm-badge');badge.setAttribute('aria-hidden','true');
+    badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+paths.trash+'</svg>';
     const cancel=h('button','qrm-btn','Bekor qilish'),confirm=h('button','qrm-btn qrm-btn-danger','O‘chirish');
     cancel.type='button';confirm.type='button';
     const buttons=h('div','qrm-buttons');buttons.append(cancel,confirm);
-    dialog.append(title,h('p','',message),h('p','qrm-hint','Faqat xato kiritilgan bemorni o‘chiring. Ilova ichida qaytarib bo‘lmaydi.'),buttons);
+    dialog.append(badge,title,h('p','','Quyidagi bemor kartasi va uning barcha qabullari ro‘yxatdan o‘chiriladi:'),h('span','qrm-name',name),h('p','qrm-hint','Faqat xato kiritilgan bemorni o‘chiring. Ilova ichida qaytarib bo‘lmaydi.'),buttons);
     let done=false;
     const finish=value=>{if(done)return;done=true;try{dialog.close();}catch{}dialog.remove();resolve(value);};
     cancel.onclick=()=>finish(false);confirm.onclick=()=>finish(true);
@@ -301,20 +310,21 @@
    else if(typeof patients?.openCard==='function')patients.openCard(p.patient_id);
    else status('Tahrirlash oynasi hali yuklanmadi. Bir necha soniyadan keyin qayta urinib ko‘ring.',true,registry);
   }
-  async function removePatient(p){
+  async function removePatient(p,row){
    if(!panel.isConnected||actor()!==owner||!clinical)return;
    if(!await confirmDelete(patientName(p)))return;
    try{
     await api('/'+encodeURIComponent(p.patient_id),'DELETE');
-    await load();
+    if(row?.isConnected){row.classList.add('qrm-row-out');await new Promise(r=>W.setTimeout(r,260));}
+    await load(true);
     if(panel.isConnected)status('Bemor o‘chirildi.',false,registry);
    }catch(err){if(panel.isConnected)status(err.message,true,registry);}
   }
   function rowActions(p){
    const name=patientName(p),box=h('span','qrm-actions');
-   for(const [key,label,run,cls] of [['edit','Tahrirlash',()=>editPatient(p),''],['trash','O‘chirish',()=>removePatient(p),' qrm-danger']]){
+   for(const [key,label,run,cls] of [['edit','Tahrirlash',()=>editPatient(p),''],['trash','O‘chirish',el=>removePatient(p,el),' qrm-danger']]){
     const b=h('button','qrm-icon'+cls);b.type='button';b.title=label;b.setAttribute('aria-label',name+': '+label.toLowerCase());
-    b.append(manageIcon(key));b.onclick=e=>{e.preventDefault();e.stopPropagation();run();};box.append(b);
+    b.append(manageIcon(key));b.onclick=e=>{e.preventDefault();e.stopPropagation();run(b.closest('tr'));};box.append(b);
    }
    return box;
   }
@@ -382,9 +392,10 @@
    result=null;controls();count.textContent='';pager.hidden=true;
    list.setAttribute('aria-busy','true');list.replaceChildren(h('p','qregistry-empty','Bemorlar yuklanmoqda…'));
   }
-  async function load(){
+  async function load(silent=false){
    timer=null;const seq=++revision;
-   startLoading();status('',false,registry);
+   if(silent===true){list.setAttribute('aria-busy','true');}else startLoading();
+   status('',false,registry);
    const params=new URLSearchParams({view,tab,sort:sort.value,q:input.value.trim(),offset:String(offset)});
    for(const [key,n] of fields){
     const value=n.type==='checkbox'?(n.checked?'1':''):n.value.trim();
