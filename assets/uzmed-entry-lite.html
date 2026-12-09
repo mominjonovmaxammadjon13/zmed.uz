@@ -1,4 +1,4 @@
-<!doctype html><html lang="uz" data-uzmed-ux="on"><head><script src="/assets/uzmed-icons-20261025.js?v=2" data-uzmed-site-icons="20261025"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>UZMED</title><link rel="preload" as="script" href="/assets/patients.js?v=20261109-passport5"><link rel="preload" as="script" href="/assets/bemorlar-hub.js?v=20261109-passport5"><style id="uzmed-supabase-auth-style">
+<!doctype html><html lang="uz" data-uzmed-ux="on"><head><script src="/assets/uzmed-icons-20261025.js?v=2" data-uzmed-site-icons="20261025"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>UZMED</title><link rel="preload" as="script" href="/assets/patients.js?v=20261209-manage1"><link rel="preload" as="script" href="/assets/bemorlar-hub.js?v=20261109-passport5"><style id="uzmed-supabase-auth-style">
 #uzmedAuthOverlay[hidden]{display:none!important}
 #uzmedAuthOverlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:max(22px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f8fbff;background:
 radial-gradient(circle at 16% 10%,rgba(47,120,255,.26),transparent 34%),
@@ -114,7 +114,7 @@ body.uz-auth-locked>.phone-shell{pointer-events:none!important;user-select:none!
       </div>
     </div>
   </div>
-</div><script src="/assets/uzmed-qabul-start-20261025.js?v=20261128-race1"></script><script defer src="/assets/uzmed-qabul-premium-v1.js?v=20261109-passport5"></script><script defer src="/assets/uzmed-qabul-global-menu-v2.js?v=20261103-2120"></script><script>(function(W,D){'use strict';
+</div><script src="/assets/uzmed-qabul-start-20261025.js?v=20261209-manage1"></script><script defer src="/assets/uzmed-qabul-premium-v1.js?v=20261109-passport5"></script><script defer src="/assets/uzmed-qabul-global-menu-v2.js?v=20261103-2120"></script><script>(function(W,D){'use strict';
  const home=new URL('/?telegram_miniapp=1',location.origin);home.hash=location.hash;
  const section=new URLSearchParams(location.search).get('section');
  if(!['qabul','patients','bemorlar'].includes(section)){location.replace('/');return;}
@@ -140,7 +140,7 @@ body.uz-auth-locked>.phone-shell{pointer-events:none!important;user-select:none!
    patientsLoaded=true;
    const hub=D.createElement('script');hub.src='/assets/bemorlar-hub.js?v=20261109-passport5';
    const failed=()=>{patientsLoaded=false;owner='';D.getElementById('entryStatus').textContent='Bo‘limni yuklab bo‘lmadi. Qayta urinib ko‘ring.';D.getElementById('entryRetry').hidden=false;W.UZMEDEntryLoader?.fail('Bo‘limni yuklab bo‘lmadi. Qayta urinib ko‘ring.');};
-   const s=D.createElement('script');s.src='/assets/patients.js?v=20261109-passport5';let pending=2;const ready=()=>{if(--pending!==0)return;if(!W.UZMEDPatients){failed();return;}W.UZMEDEntryLoader?.modulesReady();const task=section==='qabul'?W.UZMEDQabulStart?.open():W.UZMEDPatients.open();Promise.resolve(task).then(()=>W.UZMEDEntryLoader?.operationSettled(),e=>W.UZMEDEntryLoader?.fail(e?.message||'Bo‘limni ochib bo‘lmadi.'));};hub.onerror=failed;s.onerror=failed;hub.onload=ready;s.onload=ready;D.body.append(hub,s);
+   const s=D.createElement('script');s.src='/assets/patients.js?v=20261209-manage1';let pending=2;const ready=()=>{if(--pending!==0)return;if(!W.UZMEDPatients){failed();return;}W.UZMEDEntryLoader?.modulesReady();const task=section==='qabul'?W.UZMEDQabulStart?.open():W.UZMEDPatients.open();Promise.resolve(task).then(()=>W.UZMEDEntryLoader?.operationSettled(),e=>W.UZMEDEntryLoader?.fail(e?.message||'Bo‘limni ochib bo‘lmadi.'));};hub.onerror=failed;s.onerror=failed;hub.onload=ready;s.onload=ready;D.body.append(hub,s);
   }else {W.UZMEDEntryLoader?.modulesReady();const task=section==='qabul'?W.UZMEDQabulStart?.open():W.UZMEDPatients?.open();Promise.resolve(task).then(()=>W.UZMEDEntryLoader?.operationSettled(),e=>W.UZMEDEntryLoader?.fail(e?.message||'Bo‘limni ochib bo‘lmadi.'));}
  }
  W.addEventListener('uzmed:auth-change',launch);
