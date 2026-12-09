@@ -43,8 +43,11 @@ const css=`
 @media (min-width:1024px){.uzpro-card{padding:20px 26px;gap:20px}.uzpro-title{font-size:20px}.uzpro-sub{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.uzpro-card:active{transform:none}}
 `;
-function token(){try{const raw=JSON.parse(localStorage.getItem('sb-objvfxcuxtzirnsynxgs-auth-token')||'null');return raw?.access_token||raw?.currentSession?.access_token||'';}catch{return ''}}
-async function get(url){const t=token();const r=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:t?{Authorization:'Bearer '+t}:{}});if(!r.ok)throw Error(String(r.status));return r.json();}
+/* Sessiya: avval asosiy UZMEDAuth (yangilanadigan token), keyin saqlangan sessiya, eski kalit — zaxira */
+function storedToken(){try{for(const st of [localStorage,sessionStorage]){const v=JSON.parse(st.getItem('uzmed_supabase_session_v2')||'null');if(v?.access_token)return v.access_token;}const raw=JSON.parse(localStorage.getItem('sb-objvfxcuxtzirnsynxgs-auth-token')||'null');return raw?.access_token||raw?.currentSession?.access_token||'';}catch{return ''}}
+function token(){try{const st=W.UZMEDAuth&&W.UZMEDAuth.getState&&W.UZMEDAuth.getState();if(st&&st.loggedIn===false)return '';}catch{}return storedToken();}
+async function freshToken(){try{if(W.UZMEDAuth&&typeof W.UZMEDAuth.getAccessToken==='function'){const t=await W.UZMEDAuth.getAccessToken();if(t)return t;}}catch{}return token();}
+async function get(url){const t=await freshToken();const r=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:t?{Authorization:'Bearer '+t}:{}});if(!r.ok)throw Error(String(r.status));return r.json();}
 const fmt=n=>Number(n).toLocaleString('uz-UZ').replace(/,/g,' ');
 const day=s=>{const d=new Date(s);return isNaN(d)?'':String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();};
 let state={price:null,enabled:false,active:false,until:null},last=0;
@@ -64,7 +67,7 @@ function paint(){
   card.querySelector('.uzpro-go span').textContent=state.active?'Obuna':'PRO olish';
   card.setAttribute('aria-label',state.active?'UZMED PRO faol, obunani ko‘rish':'UZMED PRO sotib olish');
  }
- const nav=D.getElementById('uzmedNavPro');if(nav){nav.classList.toggle('on',state.active);nav.querySelector('.uzpro-nav-tag').textContent=state.active?'Faol':(state.price?fmt(state.price)+' so‘m':'PRO');}
+ const nav=D.getElementById('uzmedNavPro');if(nav){nav.classList.toggle('on',state.active);const tg=nav.querySelector('.uzpro-nav-tag');tg.textContent=state.active?'Faol':'';tg.style.display=state.active?'':'none';}
  if(pill){pill.classList.toggle('on',state.active);pill.querySelector('span').textContent=state.active?'PRO faol':'PRO';}
 }
 const SHEET_CSS=`#uzmedProSheet{position:fixed;inset:0;z-index:2147483000;background:#050d14;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
@@ -107,7 +110,7 @@ function menu(){
  if(!D.getElementById('uzmedProEntryCss')){const s=D.createElement('style');s.id='uzmedProEntryCss';s.textContent=css;D.head.appendChild(s);}
  const group=sb.querySelector('.uxn-nav .uxn-group');if(!group)return false;
  const b=D.createElement('button');b.type='button';b.id='uzmedNavPro';b.className='uxn-nav-button uzmed-nav-addon uzpro-nav';b.setAttribute('aria-label','UZMED PRO obunasi');b.title='UZMED PRO';
- b.innerHTML=svg('crown')+'<span class="uxn-nav-label">UZMED PRO</span><span class="uzpro-nav-tag">PRO</span>';
+ b.innerHTML=svg('crown')+'<span class="uxn-nav-label">UZMED PRO</span><span class="uzpro-nav-tag" style="display:none"></span>';
  b.addEventListener('click',()=>openPro());
  const title=group.querySelector('.uxn-group-title');title?title.after(b):group.prepend(b);
  paint();return true;
