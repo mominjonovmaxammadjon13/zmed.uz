@@ -6,7 +6,7 @@
   const url=new URL(W.location.href);
   if(url.searchParams.has('section'))return;
   const target=url.searchParams.get('uzmed_target');
-  const allowed=new Set(['chat','sources','derma','scores','growth','prices','history','models','settings']);
+  const allowed=new Set(['chat','sources','derma','scores','growth','prices','history','models','settings','calculate','analysis','differential','specialists','mkb','drugs','interactions','protocols','patients','search']);
   if(!allowed.has(target))return;
   let finished=false,tries=0,clock=null;
   function currentUser(){

@@ -76,7 +76,7 @@
       'display:flex;align-items:center;gap:12px;padding:env(safe-area-inset-top,0px) 14px 0;background:var(--uzs-card)!important;color:var(--uzs-ink)!important;opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;' +
       'border-bottom:1px solid var(--uzs-line);font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}',
     P + '#' + BAR + '[hidden]{display:none}',
-    P + '#' + BAR + ' button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;margin:0;cursor:pointer;' +
+    P + '#' + BAR + ' button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 11px;margin:0;cursor:pointer;' +
       'border:1px solid var(--uzs-line);border-radius:12px;background:var(--uzs-card);color:var(--uzs-acc);font:700 14px/1 inherit;-webkit-tap-highlight-color:transparent}',
     P + '#' + BAR + ' button:focus:not(:focus-visible){outline:0}',
     P + '#' + BAR + ' span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
@@ -98,8 +98,10 @@
     if (!bar) {
       bar = D.createElement('div'); bar.id = BAR; bar.hidden = true; bar.setAttribute('role', 'banner'); bar.setAttribute('data-uzm-lg-skip', '');
       var b = D.createElement('button'); b.type = 'button';
-      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Orqaga';
-      b.addEventListener('click', function () { if (current) current.close(); schedule(); });
+      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+      b.setAttribute('aria-label', 'Menyu');
+      /* «Orqaga» o'rniga menyu tugmasi: yon menyu ochiladi, bo'lim u yerdan tanlanadi. */
+      b.addEventListener('click', function () { if (W.UZMEDNavigation && W.UZMEDNavigation.open) W.UZMEDNavigation.open(); schedule(); });
       label = D.createElement('span');
       bar.appendChild(b); bar.appendChild(label);
     }

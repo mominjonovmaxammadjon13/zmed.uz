@@ -94,7 +94,7 @@ function mount(){
  if(root?.isConnected)return true;
  screen=D.getElementById('uzmed-home-screen');
  if(!screen)return false;
- if(!D.getElementById('uzmedNeonHomeStyles')){const css=D.createElement('link');css.id='uzmedNeonHomeStyles';css.rel='stylesheet';css.href='/assets/uzmed-neon-home-doctor-v5.css?v=5';D.head.appendChild(css);}
+ if(!D.getElementById('uzmedNeonHomeStyles')){const css=D.createElement('link');css.id='uzmedNeonHomeStyles';css.rel='stylesheet';css.href='/assets/uzmed-neon-home-doctor-v5.css?v=6';D.head.appendChild(css);}
  if(!D.getElementById('unhMenuBackdrop')){const veil=D.createElement('button');veil.id='unhMenuBackdrop';veil.type='button';veil.setAttribute('aria-label','Menyuni yopish');veil.addEventListener('click',()=>D.documentElement.classList.remove('unh-menu-open'));D.body.appendChild(veil);}
   root=D.createElement('div');root.id='uzmedNeonHome';root.innerHTML=html;
  screen.insertBefore(root,screen.firstChild);
