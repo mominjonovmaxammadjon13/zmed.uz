@@ -255,3 +255,6 @@ html[data-uzmed-ux-theme='light'].unh-active #uzmedNeonHome .unh-shell{backgroun
  #uzmedNeonHome .unh-chat{min-width:79px;height:40px;padding:0 8px;font-size:12px;gap:4px}
  #uzmedNeonHome .unh-chat svg{display:block!important;width:19px!important;height:19px!important;min-width:19px!important}
 }
+
+/* Tor oynada/telefonda shifokor boshi qirqilmasin: quti hero ichida qoladi. */
+@media(max-width:770px){#uzmedNeonHome .unh-doctor{height:96%!important;bottom:0!important}}
